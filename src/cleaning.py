@@ -218,12 +218,61 @@ def clean_ratings(ratings, valid_movie_ids, log):
     for col in ["critic_rating", "audience_rating"]:
         if col in df.columns:
             raw_vals = df[col]
-            vals = to_number(raw_vals.map(lambda x: x.replace("%", "").strip() if isinstance(x, str) else x))
-            log.add(table, f"non-numeric values in `{col}`", (raw_vals.notna() & vals.isna()).sum(),
-                    "removed '%' signs where present; anything else non-numeric set to missing")
+            vals = to_number(
+                raw_vals.map(
+                    lambda x: x.replace("%", "").strip()
+                    if isinstance(x, str) else x
+                )
+            )
+            log.add(
+                table,
+                f"non-numeric values in `{col}`",
+                (raw_vals.notna() & vals.isna()).sum(),
+                "removed '%' signs where present; anything else non-numeric set to missing",
+            )
+
+            if col == "audience_rating":
+                # Explicit percentages already use the 0–100 scale.
+                has_percent = (
+                    raw_vals.astype("string")
+                    .str.contains("%", regex=False, na=False)
+                )
+
+                # Identify both groups BEFORE changing any values.
+                five_point = (
+                    vals.gt(0) & vals.lt(5)
+                    & vals.mod(1).ne(0) & ~has_percent
+                )
+                ambiguous = (
+                    vals.between(1, 5)
+                    & vals.mod(1).eq(0) & ~has_percent
+                )
+
+                log.add(
+                    table,
+                    "audience ratings apparently recorded on a 0–5 scale",
+                    five_point.sum(),
+                    "assumed non-integer scores between 0 and 5 are five-point ratings; multiplied by 20",
+                )
+                log.add(
+                    table,
+                    "ambiguous integer audience ratings from 1 to 5",
+                    ambiguous.sum(),
+                    "set to missing because the original scale cannot be determined",
+                )
+
+                vals.loc[five_point] = vals.loc[five_point] * 20
+                vals = vals.mask(ambiguous)
+
             bad = (vals < 0) | (vals > 100)
-            log.add(table, f"`{col}` outside 0-100", bad.sum(), "set to missing")
+            log.add(
+                table,
+                f"`{col}` outside 0-100",
+                bad.sum(),
+                "set to missing",
+            )
             df[col] = vals.where(~bad)
+
     for col in [c for c in df.columns if c.endswith("_count")]:
         vals = to_number(df[col])
         bad = vals < 0

@@ -63,8 +63,7 @@ Train: 9,777 movies released before 2010 · Test: 6,052 movies released 2010 and
 Genre is the strongest predictor (Classics, Documentary, Animation and Art House score highest; Faith & Spirituality, Action, Horror and Comedy lowest), and sequels score about 9 points lower. See the notebook for all 7 models, the full data-cleaning log and the leakage analysis.
 
 ## Peer Review (Extra Credit #2)
-<!-- Replace with real links -->
-- Issue I received: <link>
-- Pull Request I received: <link>
-- Issue I opened on my partner's repo: <link>
-- Pull Request I opened on my partner's repo: <link>
+- Issue I received: <https://github.com/yfchenmlds27/mlds422-final-project/issues/1>
+- Pull Request I received: <https://github.com/yfchenmlds27/mlds422-final-project/pull/2>
+- Issue I opened on my partner's repo: <https://github.com/zhenglin0619/movie-critic-rating-prediction/issues/1>
+- Pull Request I opened on my partner's repo: <https://github.com/zhenglin0619/movie-critic-rating-prediction/pull/2>
